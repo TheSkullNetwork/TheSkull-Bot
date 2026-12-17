@@ -1,12 +1,12 @@
 const { ERROR } = require('../../emojis');
-const { PermissionFlagsBits } = require('discord.js');
+const { hasStaffAccess } = require('../../utils/access');
 
 module.exports = {
     name: 'say',
-    description: 'Make the bot send a message as itself (admin only)',
+    description: 'Make the bot send a message as itself (staff only)',
     async execute(message, args) {
-        if (!message.member.permissions.has(PermissionFlagsBits.Administrator)) {
-            return message.reply(`${ERROR} Admin only.`);
+        if (!hasStaffAccess(message.member)) {
+            return message.reply(`${ERROR} Staff only.`);
         }
 
         const text = args.join(' ');

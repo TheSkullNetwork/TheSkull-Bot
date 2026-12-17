@@ -1,12 +1,12 @@
 const { ERROR, SUCCESS } = require('../../emojis');
-const { PermissionFlagsBits } = require('discord.js');
+const { hasStaffAccess } = require('../../utils/access');
 
 module.exports = {
     name: 'react',
-    description: 'React to a message with a given emoji (admin only)',
+    description: 'React to a message with a given emoji (staff only)',
     async execute(message, args) {
-        if (!message.member.permissions.has(PermissionFlagsBits.Administrator)) {
-            return message.reply(`${ERROR} Admin only.`);
+        if (!hasStaffAccess(message.member)) {
+            return message.reply(`${ERROR} Staff only.`);
         }
 
         const [msgId, emoji] = args;

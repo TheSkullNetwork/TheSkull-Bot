@@ -1,5 +1,5 @@
 const { ERROR, SUCCESS } = require('../../emojis');
-const { PermissionFlagsBits } = require('discord.js');
+const { hasStaffAccess } = require('../../utils/access');
 const fs = require('fs');
 const path = require('path');
 
@@ -22,10 +22,10 @@ function findCommandFile(dir, commandName) {
 
 module.exports = {
     name: 'reload',
-    description: 'Hot-reload a slash command without restarting the bot (admin only)',
+    description: 'Hot-reload a slash command without restarting the bot (staff only)',
     async execute(message, args) {
-        if (!message.member.permissions.has(PermissionFlagsBits.Administrator)) {
-            return message.reply(`${ERROR} Admin only.`);
+        if (!hasStaffAccess(message.member)) {
+            return message.reply(`${ERROR} Staff only.`);
         }
 
         const commandName = (args[0] || '').toLowerCase();
