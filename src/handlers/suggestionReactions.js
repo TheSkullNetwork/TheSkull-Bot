@@ -4,7 +4,7 @@ const { THUMBS_UP, THUMBS_DOWN, SHRUG } = require('../emojis.json');
 
 async function updateSuggestionVotes(reaction) {
     const entry = suggestions.getByMsgId(reaction.message.id);
-    if (!entry) return;
+    if (!entry || entry.deleted) return;
 
     try {
         const channel = await reaction.client.channels.fetch(entry.channel_id);
@@ -13,6 +13,10 @@ async function updateSuggestionVotes(reaction) {
 
         const embed = msg.embeds[0];
         const embedJson = embed.toJSON ? embed.toJSON() : embed;
+
+        const statusField = (embedJson.fields || []).find(f => f.name && f.name.includes('Status'));
+        const status = String(statusField?.value || '').toLowerCase();
+        if (status.includes('approved') || status.includes('denied') || status.includes('deleted')) return;
 
         const countFor = (emoji) => {
             const react = msg.reactions.cache.get(emoji);

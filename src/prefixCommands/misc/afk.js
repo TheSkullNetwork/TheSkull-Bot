@@ -1,4 +1,5 @@
 const { SLEEP } = require('../../emojis');
+const { EmbedBuilder } = require('discord.js');
 const { afk } = require('../../database/database.js');
 
 function formatDuration(ms) {
@@ -19,7 +20,11 @@ module.exports = {
     execute(message, args) {
         const reason = args.join(' ') || 'No reason given';
         afk.set(message.author.id, reason);
-        message.reply(`${SLEEP} You're now AFK: **${reason}**`);
+        const embed = new EmbedBuilder()
+            .setTitle(`${SLEEP} AFK Set`)
+            .setDescription(`You're now AFK: **${reason.slice(0, 4096)}**`)
+            .setColor('#00ffcc');
+        message.reply({ embeds: [embed] });
     },
     formatDuration
 };

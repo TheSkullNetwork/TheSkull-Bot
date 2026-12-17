@@ -5,9 +5,11 @@ const path = require('path');
 require('dotenv').config({ quiet: true });
 const { runPreflightChecks } = require('./utils/preflight');
 const { startStatsServer } = require('./http/statsServer');
+const { logError } = require('./handlers/errorLog');
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
+        GatewayIntentBits.GuildMembers,
         GatewayIntentBits.GuildMessages,
         GatewayIntentBits.MessageContent,
         GatewayIntentBits.GuildMessageReactions,
@@ -18,6 +20,7 @@ const client = new Client({
 client.commands = new Collection();
 client.prefixCommands = new Collection();
 const commands = [];
+client.commandPayloads = commands;
 function loadCommands(dir) {
     const entries = fs.readdirSync(dir, { withFileTypes: true });
     for (const entry of entries) {
@@ -81,8 +84,14 @@ function loadEvents(dir) {
 const eventCount = loadEvents(path.join(__dirname, 'events'));
 console.log(`${SUCCESS} Loaded ${eventCount} events.`);
 
-client.on('error', err => console.error(`${ERROR} Client error:`, err));
-process.on('unhandledRejection', err => console.error(`${ERROR} Unhandled rejection:`, err));
+client.on('error', err => {
+    console.error(`${ERROR} Client error:`, err);
+    logError(client, 'Client error', err);
+});
+process.on('unhandledRejection', err => {
+    console.error(`${ERROR} Unhandled rejection:`, err);
+    logError(client, 'Unhandled rejection', err);
+});
 
 if (!runPreflightChecks()) {
     console.error(`${ERROR} Preflight checks failed — fix the above before the bot can start.`);

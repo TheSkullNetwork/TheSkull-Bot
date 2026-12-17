@@ -28,7 +28,7 @@ module.exports = {
         ),
 
     async execute(interaction) {
-        if (interaction.channel.id !== config.R34_CHANNEL_ID) {
+        if (interaction.channel?.id !== config.R34_CHANNEL_ID) {
             return interaction.reply(ephemeral(buildErrorPayload(`This command can only be used in <#${config.R34_CHANNEL_ID}>.`)));
         }
 
@@ -43,9 +43,9 @@ module.exports = {
         const topGgToken = process.env.TOP_GG_TOKEN;
 
         if (clientId && topGgToken) {
-            const voted = await checkVote(clientId, interaction.user.id, topGgToken);
+            const voted = await checkVote(interaction.user.id);
             if (!voted) {
-                return interaction.reply(ephemeral(buildVoteRequiredPayload(clientId)));
+                return interaction.reply(ephemeral(await buildVoteRequiredPayload(clientId)));
             }
         }
 

@@ -1,5 +1,5 @@
 const http = require('http');
-const { INFO } = require('../emojis');
+const { INFO, ERROR } = require('../emojis');
 const { db } = require('../database/database');
 
 function startStatsServer() {
@@ -13,10 +13,21 @@ function startStatsServer() {
             res.end(JSON.stringify({ error: 'Not found' }));
             return;
         }
-        const profileCount = db.prepare('SELECT COUNT(*) AS c FROM profiles').get().c;
-        const skullboardCount = db.prepare('SELECT COUNT(*) AS c FROM skullboard').get().c;
-        res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ profileCount, skullboardCount }));
+        if (req.method !== 'GET') {
+            res.writeHead(405, { 'Content-Type': 'application/json', 'Allow': 'GET' });
+            res.end(JSON.stringify({ error: 'Method not allowed' }));
+            return;
+        }
+        try {
+            const profileCount = db.prepare('SELECT COUNT(*) AS c FROM profiles').get().c;
+            const skullboardCount = db.prepare('SELECT COUNT(*) AS c FROM skullboard').get().c;
+            res.writeHead(200, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ profileCount, skullboardCount }));
+        } catch (err) {
+            console.error(`${ERROR} Stats endpoint error:`, err);
+            res.writeHead(500, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ error: 'Stats unavailable' }));
+        }
     });
 
     server.listen(port, host, () => {

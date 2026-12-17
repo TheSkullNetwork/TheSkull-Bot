@@ -1,10 +1,14 @@
-const { SUCCESS, ERROR, INFO } = require('../emojis');
+const { SUCCESS, WARNING, ERROR, INFO } = require('../emojis');
 
-function checkEnvVar(name, validator) {
+function checkEnvVar(name, validator, required = true) {
     const value = process.env[name];
     if (!value) {
-        console.log(`${ERROR} ${name} is missing from .env`);
-        return false;
+        if (required) {
+            console.log(`${ERROR} ${name} is missing from .env`);
+            return false;
+        }
+        console.log(`${WARNING} ${name} is not set — related features are disabled`);
+        return true;
     }
     if (validator && !validator(value)) {
         console.log(`${ERROR} ${name} is present but looks malformed`);
@@ -14,12 +18,27 @@ function checkEnvVar(name, validator) {
     return true;
 }
 
+function checkNumericIds(config, keys) {
+    let ok = true;
+    for (const key of keys) {
+        if (config[key] === undefined) continue;
+        if (!/^\d{17,20}$/.test(String(config[key]))) {
+            console.log(`${ERROR} config.json ${key} is not a valid Discord ID`);
+            ok = false;
+        }
+    }
+    return ok;
+}
+
 function runPreflightChecks() {
     console.log(`${INFO} Running startup checks...\n`);
     let ok = true;
 
     ok = checkEnvVar('TOKEN', v => v.split('.').length === 3) && ok;
     ok = checkEnvVar('CLIENT_ID', v => /^\d{17,20}$/.test(v)) && ok;
+    checkEnvVar('TOP_GG_TOKEN', null, false);
+    checkEnvVar('RULE34_API_KEY', null, false);
+    checkEnvVar('RULE34_USER_ID', null, false);
 
     let config;
     try {
@@ -32,9 +51,9 @@ function runPreflightChecks() {
 
     const requiredKeys = [
         'PREFIXES', 'STAFF_ROLE_ID', 'MEMBER_ROLE_ID',
-        'TICKET_LOG_CHANNEL_ID', 'MOD_LOG_CHANNEL_ID',
+        'TICKET_LOG_CHANNEL_ID', 'MOD_LOG_CHANNEL_ID', 'ERROR_LOG_CHANNEL_ID',
         'SKULLBOARD_CHANNEL_ID', 'SUGGESTIONS_CHANNEL_ID',
-        'SKULLBOARD_THRESHOLD'
+        'SKULLBOARD_THRESHOLD', 'R34_CHANNEL_ID'
     ];
     for (const key of requiredKeys) {
         if (config[key] === undefined) {
@@ -42,6 +61,20 @@ function runPreflightChecks() {
             ok = false;
         }
     }
+
+    ok = checkNumericIds(config, [
+        'STAFF_ROLE_ID', 'MEMBER_ROLE_ID', 'TICKET_LOG_CHANNEL_ID',
+        'MOD_LOG_CHANNEL_ID', 'ERROR_LOG_CHANNEL_ID', 'SKULLBOARD_CHANNEL_ID',
+        'SUGGESTIONS_CHANNEL_ID', 'R34_CHANNEL_ID'
+    ]) && ok;
+
+    for (const [type, id] of Object.entries(config.TICKET_CATEGORIES || {})) {
+        if (id && !/^\d{17,20}$/.test(String(id))) {
+            console.log(`${ERROR} config.json TICKET_CATEGORIES.${type} is not a valid Discord ID`);
+            ok = false;
+        }
+    }
+
     if (ok) console.log(`${SUCCESS} config.json has all required keys`);
 
     console.log('');
