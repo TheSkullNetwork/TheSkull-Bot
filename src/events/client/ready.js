@@ -44,8 +44,11 @@ function sameCommand(local, remote) {
 }
 
 async function verifyConfig(client) {
-    const guild = client.guilds.cache.first();
-    if (!guild) return;
+    const guild = await client.guilds.fetch(config.GUILD_ID).catch(() => null);
+    if (!guild) {
+        console.log(`${WARNING} GUILD_ID is not a server the bot is in — fix src/config.json`);
+        return;
+    }
 
     await guild.roles.fetch().catch(() => {});
 
@@ -92,7 +95,7 @@ module.exports = {
 
         let existing = [];
         try {
-            existing = await rest.get(Routes.applicationCommands(process.env.CLIENT_ID));
+            existing = await rest.get(Routes.applicationGuildCommands(process.env.CLIENT_ID, config.GUILD_ID));
         } catch (err) {
             console.error(`${ERROR} Failed to fetch existing commands from Discord:`, err);
         }
@@ -129,8 +132,8 @@ module.exports = {
             console.log(`${SUCCESS} No changes — commands already in sync.`);
         } else {
             try {
-                await rest.put(Routes.applicationCommands(process.env.CLIENT_ID), { body: commands });
-                console.log(`${SUCCESS} Sync complete — ${commands.length} command(s) live on Discord, no ghosts left behind.`);
+                await rest.put(Routes.applicationGuildCommands(process.env.CLIENT_ID, config.GUILD_ID), { body: commands });
+                console.log(`${SUCCESS} Sync complete — ${commands.length} command(s) live in ${client.guilds.cache.get(config.GUILD_ID)?.name || config.GUILD_ID}, no ghosts left behind.`);
             } catch (err) {
                 console.error(`${ERROR} Failed to register commands:`, err);
             }
