@@ -1,10 +1,19 @@
-const { createCanvas, loadImage } = require('@napi-rs/canvas');
+const fs = require('fs');
+const { createCanvas, loadImage, GlobalFonts } = require('@napi-rs/canvas');
 const { profiles } = require('../database/database.js');
-const { getBadges } = require('./profile');
+const { getBadges, normalizeAge, normalizeTimezone } = require('./profile');
 
 const WIDTH = 800;
 const PAD = 48;
 const AV_SIZE = 100;
+
+let FONT = 'sans-serif';
+for (const file of ['/usr/share/fonts/TTF/DejaVuSans.ttf', '/usr/share/fonts/TTF/DejaVuSans-Bold.ttf']) {
+    if (fs.existsSync(file)) {
+        GlobalFonts.registerFromPath(file, 'DejaVu Sans');
+        FONT = 'DejaVu Sans';
+    }
+}
 
 function roundRect(ctx, x, y, w, h, r) {
     ctx.beginPath();
@@ -46,8 +55,8 @@ async function generateProfileCard(member) {
     const fields = [
         ['City', data.city],
         ['Pronouns', data.pronouns],
-        ['Timezone', data.timezone],
-        ['Age', data.age],
+        ['Timezone', normalizeTimezone(data.timezone)],
+        ['Age', normalizeAge(data.age)],
         ['Skills', data.skills],
     ].filter(([, v]) => v);
     const rows = Math.ceil(fields.length / 2);
@@ -112,11 +121,11 @@ async function generateProfileCard(member) {
 
     const textX = PAD + AV_SIZE + 26;
     ctx.fillStyle = '#ffffff';
-    ctx.font = '700 28px sans-serif';
+    ctx.font = `700 28px ${FONT}`;
     ctx.fillText(member.user.username, textX, y + 40);
 
     if (badges.length) {
-        ctx.font = '600 12px sans-serif';
+        ctx.font = `600 12px ${FONT}`;
         let bx = textX;
         const badgeY = y + 62;
         for (const badge of badges) {
@@ -149,7 +158,7 @@ async function generateProfileCard(member) {
     y += 18;
     if (data.bio) {
         ctx.fillStyle = '#d4d4da';
-        ctx.font = '16px sans-serif';
+        ctx.font = `16px ${FONT}`;
         ctx.fillText(data.bio, PAD, y);
     }
     y += 40;
@@ -174,11 +183,11 @@ async function generateProfileCard(member) {
 
             const innerX = tx + 16;
             ctx.fillStyle = '#8f9098';
-            ctx.font = '600 10.5px sans-serif';
+            ctx.font = `600 10.5px ${FONT}`;
             ctx.fillText(label.toUpperCase(), innerX, ty + 25);
 
             ctx.fillStyle = '#f5f5f7';
-            ctx.font = '600 17px sans-serif';
+            ctx.font = `600 17px ${FONT}`;
             ctx.fillText(val, innerX, ty + 49);
         });
         y += fieldsBlockH + 26;
@@ -186,7 +195,7 @@ async function generateProfileCard(member) {
 
     if (member.joinedAt) {
         ctx.fillStyle = '#8a8b93';
-        ctx.font = '12px sans-serif';
+        ctx.font = `12px ${FONT}`;
         ctx.fillText(`Joined ${member.joinedAt.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}`, PAD, y);
     }
 

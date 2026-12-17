@@ -49,7 +49,17 @@ module.exports = {
             }
 
             message.client.commands.set(newCommand.data.name, newCommand);
-            return message.reply(`${SUCCESS} Reloaded \`${commandName}\`.`);
+
+            const payloads = [];
+            for (const command of message.client.commands.values()) {
+                if (command.data && typeof command.data.toJSON === 'function') {
+                    payloads.push(command.data.toJSON());
+                }
+            }
+            const registration = message.client.commandPayloads;
+            if (registration) registration.splice(0, registration.length, ...payloads);
+
+            return message.reply(`${SUCCESS} Reloaded \`${commandName}\`. Registration payload refreshed; Discord-side command definitions update on next startup.`);
         } catch (err) {
             console.error(`Reload error for ${commandName}:`, err);
             return message.reply(`${ERROR} Failed to reload \`${commandName}\`: ${err.message}`);

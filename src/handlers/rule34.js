@@ -78,7 +78,10 @@ async function checkVote(userId) {
     const token = process.env.TOP_GG_TOKEN;
     if (!token) return true;
     const info = await getProjectInfo();
-    if (!info) return true;
+    if (!info) {
+        console.error('Vote check failed: could not load top.gg project info; access is blocked until it recovers.');
+        return false;
+    }
     try {
         const { status, data } = await axios.get(`${V1_BASE}/projects/@me/votes/${userId}`, {
             params: { source: 'discord' },
@@ -89,8 +92,9 @@ async function checkVote(userId) {
         if (status !== 200) return false;
         if (!data || !data.expires_at) return false;
         return Date.parse(data.expires_at) > Date.now();
-    } catch {
-        return true;
+    } catch (err) {
+        console.error('Vote check failed; access is blocked until top.gg is reachable again:', err.message);
+        return false;
     }
 }
 
@@ -149,12 +153,12 @@ async function searchRule34(query, type = 'any', limit = 100) {
 function buildHelpPayload() {
     const text = new TextDisplayBuilder().setContent(
         '**Rule34 Search**\nSearch Rule34 for anime/hentai content.\n\n' +
-        '**Usage:** `>r34 <query> <type>`\n' +
+        `**Usage:** \`${config.PREFIXES[0]}r34 <query> <type>\`\n` +
         '**Types:** `image` `video` `random` (default: random)\n\n' +
         '**Examples:**\n' +
-        '`>r34 naruto image` \u2014 image results\n' +
-        '`>r34 naruto video` \u2014 video results\n' +
-        '`>r34 naruto` \u2014 random results\n\n' +
+        `\`${config.PREFIXES[0]}r34 naruto image\` \u2014 image results\n` +
+        `\`${config.PREFIXES[0]}r34 naruto video\` \u2014 video results\n` +
+        `\`${config.PREFIXES[0]}r34 naruto\` \u2014 random results\n\n` +
         '-# Anime/hentai only \u2014 no real humans.'
     );
     const container = new ContainerBuilder()

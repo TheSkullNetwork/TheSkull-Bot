@@ -28,7 +28,7 @@ module.exports = {
         ),
 
     async execute(interaction) {
-        if (interaction.channel.id !== config.R34_CHANNEL_ID) {
+        if (interaction.channel?.id !== config.R34_CHANNEL_ID) {
             return interaction.reply(ephemeral(buildErrorPayload(`This command can only be used in <#${config.R34_CHANNEL_ID}>.`)));
         }
 

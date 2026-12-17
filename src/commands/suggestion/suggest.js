@@ -29,7 +29,8 @@ module.exports = {
         await msg.react(THUMBS_UP);
         await msg.react(THUMBS_DOWN);
         await msg.react(SHRUG);
-        suggestions.add(msg.id, targetChannelId, count);
+        const text = interaction.options.getString('text');
+        suggestions.add(msg.id, targetChannelId, count, interaction.user.id, text);
         return interaction.editReply({ content: `${SUCCESS} Suggestion #${count} sent!` });
     }
 };

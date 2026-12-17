@@ -1,5 +1,5 @@
 const { SHIELD, WRENCH, HAMMER, PALETTE, CROSSED_SWORDS, BAN, GEAR, SUCCESS, ERROR } = require('../../emojis');
-const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, ChannelType, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, ChannelType, PermissionFlagsBits, MessageFlags } = require('discord.js');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -14,9 +14,9 @@ module.exports = {
 
     async execute(interaction) {
         if (!interaction.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-            return interaction.reply({ content: `${ERROR} Staff only.`, ephemeral: true });
+            return interaction.reply({ content: `${ERROR} Staff only.`, flags: MessageFlags.Ephemeral });
         }
-        await interaction.deferReply({ ephemeral: true });
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
         const targetChannel = interaction.options.getChannel('channel');
         const embed = new EmbedBuilder()
             .setTitle(`${SHIELD} The Skull Ticket System`)

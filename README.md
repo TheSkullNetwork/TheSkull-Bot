@@ -21,9 +21,10 @@ This open-source project embodies the spirit of community-driven development, of
 TheSkull-Bot provides a comprehensive suite of features tailored to meet the diverse needs of modern Discord communities:
 
 ### Moderation
-*   **Warn, Kick, Timeout, Purge**: Essential commands for maintaining server decorum.
+*   **Warn, Kick, Timeout, Ban, Purge**: Essential commands for maintaining server decorum. `/ban` supports 0–7 days of message deletion and DMs the target.
 *   **Full Warning History**: Track warnings per user with `/check-warn` and `/remove-warn`.
 *   **Automated Mod-Log**: Automatic embeds for kicks, bans, and timeouts posted to a dedicated channel.
+*   **Dedicated Error Log**: Unexpected bot errors are posted to `ERROR_LOG_CHANNEL_ID`, separate from moderation logs.
 *   **Auto-Role Assignment**: Assign roles to new members upon joining.
 *   **Data Cleanup**: Automatically clears user-specific data (warnings, AFK status, profile data) upon leave, kick, or ban to optimize database performance.
 
@@ -37,9 +38,10 @@ TheSkull-Bot provides a comprehensive suite of features tailored to meet the div
 *   **Duplicate-Safe**: Intelligent system prevents reposting recently added skullboard messages.
 
 ### Suggestions
-*   **Community Submission**: Members can submit suggestions, which are auto-numbered for easy reference.
-*   **Staff Approval/Denial**: Dedicated commands for staff to approve or deny submitted suggestions.
-*   **Admin Reset**: Command to clear all suggestions and reset numbering.
+*   **Community Submission**: Members submit with `/suggest`; suggestions are auto-numbered, stored with their author and text, and get 👍/👎/🤷 voting reactions.
+*   **Staff Review**: `/suggestion-approve` and `/deny-suggestion` update the status, clear reactions to lock voting, and DM the author with the outcome and staff note.
+*   **Admin Deletion**: `/delete-suggestion` replaces the embed with a deleted notice, clears reactions, blocks further voting, and DMs the author with a warning.
+*   **Admin Reset**: `/reset-suggestions` clears all suggestions and resets numbering.
 
 ### AFK Tracking
 *   **Set AFK Status**: Users can set an AFK status with a custom reason.
@@ -47,12 +49,13 @@ TheSkull-Bot provides a comprehensive suite of features tailored to meet the div
 *   **Mention Notifications**: Notifies (and auto-deletes the notification) when an AFK user is mentioned, including a ping counter.
 
 ### Profiles
-*   **Personalized Profiles**: Members can create and edit their profiles with `/profile` and `/edit-profile`, including bio, city, pronouns, timezone, age, skills, portfolio, and GitHub links (all optional).
+*   **Personalized Profiles**: Members can create and edit their profiles with `/profile` and `/edit-profile`, including bio, city, pronouns, timezone, age, skills, portfolio, and GitHub links (all optional). GitHub links are normalized to `github.com`, and age/timezone inputs are validated.
 *   **Generated Profile Card**: Displays user information on a custom-generated image card, not a plain embed, featuring their avatar, badges, and details.
 *   **Special Role Badges**: Custom-emoji icons representing special roles (e.g., Bug Hunter, GitHub Contributor), configurable via `config.json`.
 *   **Automatic Profile Creation**: A blank profile is automatically created for new members upon joining.
 
 ### Everything Else
+*   **Staff Polls**: `/poll` creates a staff-only timed poll (`10m`, `2h`, `1d`, up to 30d) with one vote per member and an automatic winner/tie result embed when time expires.
 *   **Fun Commands**: ASCII art generation, Base64/Hex encoding/decoding, and a powerful math calculator.
 *   **Utility Commands**: Commands to fetch avatar, user info, server info, and GitHub repository information.
 *   **NSFW Command**: `/rule34` (and `x!r34`) anime/hentai search with image/video/random type filters, channel-restricted, vote-gated, and with an inline "Load More" button.
@@ -125,7 +128,8 @@ Follow these steps to get TheSkull-Bot up and running on your local machine or s
 
 5.  **Configure Bot Settings:**
     Navigate to the `src` directory. You will find `config.json` and `emojis.json`.
-    *   **`src/config.json`**: This file contains server-specific IDs and settings. You will need to update `STAFF_ROLE_ID`, `MEMBER_ROLE_ID`, `TICKET_LOG_CHANNEL_ID`, `MOD_LOG_CHANNEL_ID`, `SKULLBOARD_CHANNEL_ID`, `SUGGESTIONS_CHANNEL_ID`, `R34_CHANNEL_ID`, `SKULLBOARD_THRESHOLD`, and `ROLE_BADGES` to match your Discord server's setup.
+    *   **`src/config.json`**: This file contains server-specific IDs and settings. You will need to update `STAFF_ROLE_ID`, `MEMBER_ROLE_ID`, `TICKET_LOG_CHANNEL_ID`, `MOD_LOG_CHANNEL_ID`, `ERROR_LOG_CHANNEL_ID`, `SKULLBOARD_CHANNEL_ID`, `SUGGESTIONS_CHANNEL_ID`, `R34_CHANNEL_ID`, `SKULLBOARD_THRESHOLD`, and `ROLE_BADGES` to match your Discord server's setup.
+    *   **`TICKET_CATEGORIES`** in `src/config.json` maps each ticket type (`staff`, `unban`, `support`, `creative`, `teams`, `dev`) to the ID of the Discord category where its tickets should be created. Leave a value empty to create those tickets at the top level of the server.
     *   **`src/emojis.json`**: This file stores all custom emoji Unicode escapes used by the bot. Ensure any custom emojis your bot will use are correctly configured here if needed.
 
 ## ▶️ Usage
@@ -141,11 +145,12 @@ Once installed and configured, you can run TheSkull-Bot.
 2.  **Invite the Bot to Your Server:**
     *   Go to the Discord Developer Portal, select your application, then navigate to "OAuth2" -> "URL Generator".
     *   Under "Scopes", select `bot` and `applications.commands`.
-    *   Under "Bot Permissions", select the necessary permissions for your bot to function (e.g., `Administrator` for full functionality, or specific permissions like `Manage Channels`, `Kick Members`, `Send Messages`, `Read Message History`, etc.).
+    *   Under "Bot Permissions", select the necessary permissions for your bot to function (e.g., `Administrator` for full functionality, or specific permissions like `Manage Roles`, `Manage Channels`, `Kick Members`, `Send Messages`, `Read Message History`, etc.).
+    *   Enable **Server Members Intent** under "Bot" -> "Privileged Gateway Intents", otherwise the automatic member role on join will not fire.
     *   Copy the generated URL and paste it into your browser to invite the bot to your server.
 
 3.  **Register Slash Commands:**
-    When the bot starts, it will attempt to register its slash commands. Ensure your `CLIENT_ID` is correct in `.env` and `guildId` is correct in `config.json`. Global slash commands can take up to an hour to propagate, but guild-specific commands are usually instant.
+    When the bot starts, it registers its slash commands globally. Ensure your `CLIENT_ID` is correct in `.env`. Global slash commands can take up to an hour to propagate on first registration; the bot only re-uploads them when their definitions actually change.
 
 4.  **Start Using Commands:**
     Once the bot is online in your server, you can start using its features:
@@ -163,7 +168,8 @@ TheSkull-Bot uses environment variables for sensitive data like API tokens. Thes
 | `CLIENT_ID`     | Your Discord Application's Client ID, used for slash command registration. | `123456789012345678`    |
 | `STATS_PORT`    | Port for the read-only live-stats HTTP endpoint.  | `8788`                  |
 | `STATS_HOST`    | Bind address for the stats endpoint.              | `0.0.0.0`               |
-| `TOP_GG_TOKEN`  | top.gg API token used to verify votes before the NSFW command. If unset, the vote check is skipped. | `your-top-gg-token-here` |
+| `TOP_GG_TOKEN`  | top.gg API token used to verify votes before the NSFW command. If unset, the vote check is skipped; if top.gg is unreachable while set, NSFW commands are blocked until it recovers. | `your-top-gg-token-here` |
+| `TOP_GG_VOTE_ID`| Optional override for the ID used in the vote URL. Use your top.gg listing's bot or server ID if the auto-detected one is wrong. | `878925227080654848` |
 | `RULE34_API_KEY`| Rule34 API key required for the NSFW `/rule34` command. | `your-rule34-api-key-here` |
 | `RULE34_USER_ID`| Rule34 API user ID required for the NSFW `/rule34` command. | `your-rule34-user-id-here` |
 
