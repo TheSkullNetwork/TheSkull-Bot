@@ -128,7 +128,7 @@ Follow these steps to get TheSkull-Bot up and running on your local machine or s
 
 5.  **Configure Bot Settings:**
     Navigate to the `src` directory. You will find `config.json` and `emojis.json`.
-    *   **`src/config.json`**: This file contains server-specific IDs and settings. You will need to update `GUILD_ID` (the Discord server where slash commands are registered), `STAFF_ROLE_ID`, `MEMBER_ROLE_ID`, `TICKET_LOG_CHANNEL_ID`, `MOD_LOG_CHANNEL_ID`, `ERROR_LOG_CHANNEL_ID`, `SKULLBOARD_CHANNEL_ID`, `SUGGESTIONS_CHANNEL_ID`, `R34_CHANNEL_ID`, `SKULLBOARD_THRESHOLD`, and `ROLE_BADGES` to match your Discord server's setup.
+    *   **`src/config.json`**: This file contains server-specific IDs and settings. You will need to update `GUILD_ID` (the Discord server where slash commands are registered), `STAFF_ROLE_ID` (general staff role), `HIGHER_STAFF_ROLE_ID` (higher staff role for admin/reload/react/say/delete/setup commands), `MEMBER_ROLE_ID`, `TICKET_LOG_CHANNEL_ID`, `MOD_LOG_CHANNEL_ID`, `ERROR_LOG_CHANNEL_ID`, `SKULLBOARD_CHANNEL_ID`, `SUGGESTIONS_CHANNEL_ID`, `R34_CHANNEL_ID`, `SKULLBOARD_THRESHOLD`, and `ROLE_BADGES` to match your Discord server's setup.
     *   **`TICKET_CATEGORIES`** in `src/config.json` maps each ticket type (`staff`, `unban`, `support`, `creative`, `teams`, `dev`) to the ID of the Discord category where its tickets should be created. Leave a value empty to create those tickets at the top level of the server.
     *   **`src/emojis.json`**: This file stores all custom emoji Unicode escapes used by the bot. Ensure any custom emojis your bot will use are correctly configured here if needed.
 

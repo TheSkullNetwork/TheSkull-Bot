@@ -4,7 +4,7 @@ const { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder } = require('disc
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('send-notice')
-        .setDescription('Sends a private message to a user (Admin only)')
+        .setDescription('Sends a private message to a user (Manage Messages)')
         .addUserOption(option => 
             option.setName('target')
             .setDescription('The user to message')

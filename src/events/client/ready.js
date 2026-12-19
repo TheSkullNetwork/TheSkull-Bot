@@ -52,7 +52,7 @@ async function verifyConfig(client) {
 
     await guild.roles.fetch().catch(() => {});
 
-    const roleKeys = ['STAFF_ROLE_ID', 'MEMBER_ROLE_ID'];
+    const roleKeys = ['STAFF_ROLE_ID', 'HIGHER_STAFF_ROLE_ID', 'MEMBER_ROLE_ID'];
     const channelKeys = ['TICKET_LOG_CHANNEL_ID', 'MOD_LOG_CHANNEL_ID', 'ERROR_LOG_CHANNEL_ID', 'SKULLBOARD_CHANNEL_ID', 'SUGGESTIONS_CHANNEL_ID', 'R34_CHANNEL_ID'];
 
     for (const key of roleKeys) {

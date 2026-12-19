@@ -12,7 +12,7 @@ const CATEGORY_LABELS = {
     profile: 'Profile',
     misc: 'Misc',
     afk: 'AFK',
-    admin: 'Admin Only',
+    admin: 'Higher Staff Only',
 };
 const CATEGORY_EMOJI = {
     moderation: HAMMER,

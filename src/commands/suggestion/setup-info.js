@@ -1,18 +1,19 @@
 const { ERROR, SUCCESS, SPARKLES, THUMBS_UP, THUMBS_DOWN, SHRUG } = require('../../emojis');
 const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
+const { hasHigherStaffAccess } = require('../../utils/access');
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('setup-info')
         .setDescription('Post suggestion instructions')
-        .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+        .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addChannelOption(o => o.setName('channel').setDescription('Channel to post in').setRequired(true)),
 
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-        if (!interaction.member.permissions.has(PermissionFlagsBits.Administrator)) {
-            return interaction.editReply({ content: `${ERROR} Admin only` });
+        if (!hasHigherStaffAccess(interaction.member)) {
+            return interaction.editReply({ content: `${ERROR} Higher Staff only.` });
         }
 
         const channel = interaction.options.getChannel('channel');
