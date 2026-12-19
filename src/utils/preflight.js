@@ -50,7 +50,7 @@ function runPreflightChecks() {
     }
 
     const requiredKeys = [
-        'PREFIXES', 'GUILD_ID', 'STAFF_ROLE_ID', 'MEMBER_ROLE_ID',
+        'PREFIXES', 'GUILD_ID', 'STAFF_ROLE_ID', 'HIGHER_STAFF_ROLE_ID', 'MEMBER_ROLE_ID',
         'TICKET_LOG_CHANNEL_ID', 'MOD_LOG_CHANNEL_ID', 'ERROR_LOG_CHANNEL_ID',
         'SKULLBOARD_CHANNEL_ID', 'SUGGESTIONS_CHANNEL_ID',
         'SKULLBOARD_THRESHOLD', 'R34_CHANNEL_ID'
@@ -63,7 +63,7 @@ function runPreflightChecks() {
     }
 
     ok = checkNumericIds(config, [
-        'GUILD_ID', 'STAFF_ROLE_ID', 'MEMBER_ROLE_ID', 'TICKET_LOG_CHANNEL_ID',
+        'GUILD_ID', 'STAFF_ROLE_ID', 'HIGHER_STAFF_ROLE_ID', 'MEMBER_ROLE_ID', 'TICKET_LOG_CHANNEL_ID',
         'MOD_LOG_CHANNEL_ID', 'ERROR_LOG_CHANNEL_ID', 'SKULLBOARD_CHANNEL_ID',
         'SUGGESTIONS_CHANNEL_ID', 'R34_CHANNEL_ID'
     ]) && ok;

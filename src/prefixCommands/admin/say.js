@@ -1,12 +1,12 @@
 const { ERROR } = require('../../emojis');
-const { hasStaffAccess } = require('../../utils/access');
+const { hasHigherStaffAccess } = require('../../utils/access');
 
 module.exports = {
     name: 'say',
-    description: 'Make the bot send a message as itself (staff only)',
+    description: 'Make the bot send a message as itself (higher staff only)',
     async execute(message, args) {
-        if (!hasStaffAccess(message.member)) {
-            return message.reply(`${ERROR} Staff only.`);
+        if (!hasHigherStaffAccess(message.member)) {
+            return message.reply(`${ERROR} Higher Staff only.`);
         }
 
         const text = args.join(' ');

@@ -2,12 +2,12 @@ const { TRASH, ERROR, SUCCESS } = require('../../emojis');
 const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const { suggestions } = require('../../database/database.js');
 const { notifySuggestionAuthor } = require('../../handlers/suggestionNotify');
-const { hasStaffAccess } = require('../../utils/access');
+const { hasHigherStaffAccess } = require('../../utils/access');
 
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('delete-suggestion')
-        .setDescription('Mark a suggestion as deleted without removing its message (staff only)')
+        .setDescription('Mark a suggestion as deleted without removing its message (higher staff only)')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addIntegerOption(o => o.setName('id').setDescription('Suggestion ID').setRequired(true))
         .addStringOption(o => o.setName('reason').setDescription('Reason for deletion').setMaxLength(300)),
@@ -15,8 +15,8 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-        if (!hasStaffAccess(interaction.member)) {
-            return interaction.editReply({ content: `${ERROR} Staff only.` });
+        if (!hasHigherStaffAccess(interaction.member)) {
+            return interaction.editReply({ content: `${ERROR} Higher Staff only.` });
         }
 
         const id = interaction.options.getInteger('id');

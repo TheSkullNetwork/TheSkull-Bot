@@ -1,6 +1,6 @@
 const { ERROR, SUCCESS, SPARKLES, THUMBS_UP, THUMBS_DOWN, SHRUG } = require('../../emojis');
 const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags } = require('discord.js');
-const { hasStaffAccess } = require('../../utils/access');
+const { hasHigherStaffAccess } = require('../../utils/access');
 
 module.exports = {
     data: new SlashCommandBuilder()
@@ -12,8 +12,8 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-        if (!hasStaffAccess(interaction.member)) {
-            return interaction.editReply({ content: `${ERROR} Staff only.` });
+        if (!hasHigherStaffAccess(interaction.member)) {
+            return interaction.editReply({ content: `${ERROR} Higher Staff only.` });
         }
 
         const channel = interaction.options.getChannel('channel');

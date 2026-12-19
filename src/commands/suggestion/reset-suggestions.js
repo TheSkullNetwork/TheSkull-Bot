@@ -5,7 +5,7 @@ const { suggestions } = require('../../database/database.js');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('reset-suggestions')
-        .setDescription('Wipes all suggestions and resets the counter back to #1 (Admin only)')
+        .setDescription('Wipes all suggestions and resets the counter back to #1 (Manage Messages)')
         .addBooleanOption(o =>
             o.setName('confirm')
                 .setDescription('Set to true to confirm — this cannot be undone')

@@ -1,5 +1,5 @@
 const { ERROR, SUCCESS } = require('../../emojis');
-const { hasStaffAccess } = require('../../utils/access');
+const { hasHigherStaffAccess } = require('../../utils/access');
 const fs = require('fs');
 const path = require('path');
 
@@ -22,10 +22,10 @@ function findCommandFile(dir, commandName) {
 
 module.exports = {
     name: 'reload',
-    description: 'Hot-reload a slash command without restarting the bot (staff only)',
+    description: 'Hot-reload a slash command without restarting the bot (higher staff only)',
     async execute(message, args) {
-        if (!hasStaffAccess(message.member)) {
-            return message.reply(`${ERROR} Staff only.`);
+        if (!hasHigherStaffAccess(message.member)) {
+            return message.reply(`${ERROR} Higher Staff only.`);
         }
 
         const commandName = (args[0] || '').toLowerCase();

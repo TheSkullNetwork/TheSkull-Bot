@@ -4,7 +4,7 @@ const { SlashCommandBuilder, PermissionFlagsBits } = require('discord.js');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('purge')
-        .setDescription('Deletes messages (Admin only)')
+        .setDescription('Deletes messages (Manage Messages)')
         .addIntegerOption(option => option.setName('amount').setDescription('Number of messages').setRequired(true))
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
     async execute(interaction) {

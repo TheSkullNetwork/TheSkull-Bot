@@ -1,12 +1,12 @@
 const { ERROR, SUCCESS } = require('../../emojis');
-const { hasStaffAccess } = require('../../utils/access');
+const { hasHigherStaffAccess } = require('../../utils/access');
 
 module.exports = {
     name: 'react',
-    description: 'React to a message with a given emoji (staff only)',
+    description: 'React to a message with a given emoji (higher staff only)',
     async execute(message, args) {
-        if (!hasStaffAccess(message.member)) {
-            return message.reply(`${ERROR} Staff only.`);
+        if (!hasHigherStaffAccess(message.member)) {
+            return message.reply(`${ERROR} Higher Staff only.`);
         }
 
         const [msgId, emoji] = args;

@@ -1,6 +1,6 @@
 const { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, PermissionFlagsBits } = require('discord.js');
 const { ERROR } = require('../../emojis');
-const { STAFF_ROLE_ID } = require('../../config');
+const { hasStaffAccess } = require('../../utils/access');
 
 const NUMBER_EMOJIS = ['1\u20e3', '2\u20e3', '3\u20e3', '4\u20e3', '5\u20e3'];
 const DURATION_UNITS = { m: 60 * 1000, h: 60 * 60 * 1000, d: 24 * 60 * 60 * 1000 };
@@ -67,9 +67,7 @@ module.exports = {
                 .setMaxLength(10)),
 
     async execute(interaction) {
-        const isStaff = interaction.member?.roles?.cache?.has(STAFF_ROLE_ID);
-        const isAdmin = interaction.memberPermissions?.has(PermissionFlagsBits.Administrator);
-        if (!isStaff && !isAdmin) {
+        if (!hasStaffAccess(interaction.member)) {
             return interaction.reply({
                 content: `${ERROR} Only staff can start polls.`,
                 flags: MessageFlags.Ephemeral,
